@@ -297,3 +297,25 @@ class TestRobustGMX:
         )
         dhdl = extract_dHdl(new_text, 310, filter=True)
         assert len(dhdl) == length
+
+
+def test_crafted_header_rejects_code_execution(tmp_path):
+    """Ensure non-literal expressions in XVG headers are not evaluated (gh-474)."""
+    bad_subtitle = tmp_path / "bad_subtitle.xvg"
+    bad_subtitle.write_text(
+        "@ subtitle \"T = 300 (K) \\lambda state 0: (fep-lambda) = (__import__('os').getpid(),)\"\n"
+        '@ s0 legend "dH/d\\xl\\f{} fep-lambda = 0.0000"\n'
+        "0.0 1.0\n"
+    )
+    with pytest.raises((ValueError, SyntaxError)):
+        extract_dHdl(str(bad_subtitle), T=300)
+
+    bad_legend = tmp_path / "bad_legend.xvg"
+    bad_legend.write_text(
+        '@ xaxis label "Time (ps)"\n'
+        '@ subtitle "T = 300 (K) \\lambda state 0: (fep-lambda) = (0.0000,)"\n'
+        "@ s0 legend \"\\xD\\f{}H \\xl\\f{} to (__import__('os').getpid(),)\"\n"
+        "0.0 1.0\n"
+    )
+    with pytest.raises((ValueError, SyntaxError)):
+        extract_u_nk(str(bad_legend), T=300)
