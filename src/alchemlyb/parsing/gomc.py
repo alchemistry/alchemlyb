@@ -1,5 +1,7 @@
 """Parsers for extracting alchemical data from `GOMC <http://gomc.eng.wayne.edu/>`_ output files."""
 
+import ast
+
 import pandas as pd
 
 from ..postprocessors.units import R_kJmol
@@ -67,7 +69,7 @@ def extract_u_nk(filename: str, T: float) -> pd.DataFrame:
     u_k = {}
     cols = []
     for col in dH:
-        u_col = eval(col.split("->")[1][:-1])  # type: ignore[attr-defined]
+        u_col = ast.literal_eval(col.split("->")[1][:-1].strip())  # type: ignore[attr-defined]
         # calculate reduced potential u_k = dH + pV + U
         u_k[u_col] = beta * dH[col].values
         if pv_cols:
@@ -196,7 +198,7 @@ def _extract_state(filename: str) -> tuple[int, list[str], list[float]]:
                 state = int(line.split("State")[1].split(":")[0])
                 # GOMC always print these two fields
                 lambdas = ["Coulomb", "VDW"]
-                statevec = eval(line.strip().split(" = ")[-1])
+                statevec = ast.literal_eval(line.strip().split(" = ")[-1])
                 break
 
     return state, lambdas, statevec  # type: ignore[return-value]

@@ -1,5 +1,6 @@
 """Parsers for extracting alchemical data from `Gromacs <http://www.gromacs.org/>`_ output files."""
 
+import ast
 from typing import Any
 
 import numpy as np
@@ -96,7 +97,7 @@ def extract_u_nk(xvg: str, T: float, filter: bool = True) -> pd.DataFrame:
     u_k = {}
     cols = []
     for col in dH:
-        u_col = eval(col.split("to")[1])  # type: ignore[attr-defined]
+        u_col = ast.literal_eval(col.split("to")[1].strip())  # type: ignore[attr-defined]
         # calculate reduced potential u_k = dH + pV + U
         u_k[u_col] = beta * dH[col].values
         if pv_cols:
@@ -306,7 +307,7 @@ def _extract_state(
     if subtitle and "state" in subtitle:
         state = int(subtitle.split("state")[1].split(":")[0])
         lambdas = [word.strip(")(,") for word in subtitle.split() if "lambda" in word]
-        statevec = eval(subtitle.strip().split(" = ")[-1].strip('"'))
+        statevec = ast.literal_eval(subtitle.strip().split(" = ")[-1].strip('"'))
 
     # if expanded ensemble data is used the state variable will never be assigned
     # parsing expanded ensemble data
