@@ -13,7 +13,7 @@ The rules for this file:
   * release numbers follow "Semantic Versioning" https://semver.org
 
 
-??/??/2026 jaclark5, jhenin, xiki-tempula, jberg5, orbeckst
+??/??/2026 jaclark5, jhenin, xiki-tempula, jberg5, orbeckst, yisuanwang
 
   * 2.6.0
 
@@ -22,6 +22,10 @@ Fixes
   - Fix pandas warning (Issue #428, PR #429)
   - Fix parsing.lammps.extract_un_nk() TypeError on some compressed files
     (Issue #464)
+  - Raise ValueError on missing GOMC state header or unsupported file
+    compression in anyopen, raise TypeError for unknown estimators without
+    explicit colors/labels in plot_dF_state, and increase test coverage
+    (Issue #409)
   
 Enhancements
   - Update pandas>=2.2 (Issue #413, PR #452)

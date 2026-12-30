@@ -81,7 +81,7 @@ def anyopen(
         else:
             raise ValueError(
                 "`datafile` is a stream"
-                + ", but specified `compression` '{compression}' is not supported"
+                + f", but specified `compression` '{compression}' is not supported"
             )
 
     # otherwise, treat as a file
@@ -93,5 +93,7 @@ def anyopen(
     elif compression is None:
         ext = os.path.splitext(datafile)[1]  # type: ignore[arg-type]
         opener = extensions.get(ext, open)
+    else:
+        raise ValueError(f"Specified `compression` '{compression}' is not supported")
 
     return opener(datafile, mode)  # type: ignore[arg-type]

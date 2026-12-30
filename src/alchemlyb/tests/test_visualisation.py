@@ -36,7 +36,14 @@ def test_plot_mbar_omatrix(gmx_benzene_Coulomb_u_nk):
     overlap_maxtrix = mbar_coul.overlap_matrix
     overlap_maxtrix[0, 0] = 0.0025
     overlap_maxtrix[-1, -1] = 0.9975
-    assert isinstance(plot_mbar_overlap_matrix(overlap_maxtrix), matplotlib.axes.Axes)
+    ax = plot_mbar_overlap_matrix(overlap_maxtrix)
+    assert isinstance(ax, matplotlib.axes.Axes)
+    plt.close(ax.figure)
+
+    fig, existing_ax = plt.subplots()
+    returned_ax = plot_mbar_overlap_matrix(overlap_maxtrix, ax=existing_ax)
+    assert returned_ax is existing_ax
+    plt.close(fig)
 
 
 def test_plot_ti_dhdl(gmx_benzene_Coulomb_dHdl, gmx_benzene_VDW_dHdl):
@@ -140,6 +147,20 @@ def test_plot_dF_state(
     plt.close(fig)
 
     fig = plot_dF_state([(ti_coul, ti_vdw)])
+    assert isinstance(fig, matplotlib.figure.Figure)
+    plt.close(fig)
+
+    class _CustomEstimator:
+        def __init__(self, template):
+            self.delta_f_ = template.delta_f_
+            self.d_delta_f_ = template.d_delta_f_
+
+    custom = _CustomEstimator(ti_coul)
+    with pytest.raises(TypeError, match="pass explicit colors"):
+        plot_dF_state(custom, labels=["Custom"])
+    with pytest.raises(TypeError, match="pass explicit labels"):
+        plot_dF_state(custom, colors=["#123456"])
+    fig = plot_dF_state(custom, colors=["#123456"], labels=["Custom"])
     assert isinstance(fig, matplotlib.figure.Figure)
     plt.close(fig)
 
