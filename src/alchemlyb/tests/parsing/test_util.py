@@ -130,6 +130,15 @@ def test_stream_unsupported_compression():
         stream.seek(0)
 
         # read from stream
-        with pytest.raises(ValueError):  # noqa: SIM117
+        with pytest.raises(ValueError, match=compression):  # noqa: SIM117
             with anyopen(stream, "r", compression=compression) as f:  # noqa: C405, RUF100
                 f.read()
+
+
+def test_file_unsupported_compression(tmp_path):
+    """Test that we throw a ValueError when an unsupported compression is used on a file."""
+    filepath = tmp_path / "testfile.txt"
+    filepath.write_text("sample")
+
+    with pytest.raises(ValueError, match="fakez"):
+        anyopen(filepath, "r", compression="fakez")

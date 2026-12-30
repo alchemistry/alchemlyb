@@ -190,6 +190,8 @@ def extract(filename: str, T: float) -> dict[str, pd.DataFrame | None]:
 def _extract_state(filename: str) -> tuple[int, list[str], list[float]]:
     """Extract information on state sampled, names of lambdas."""
     state = None
+    lambdas: list[str] = []
+    statevec: list[float] = []
     with anyopen(filename, "r") as f:  # type: ignore[arg-type]
         for line in f:
             if ("#" in line) and ("State" in line):
@@ -199,7 +201,10 @@ def _extract_state(filename: str) -> tuple[int, list[str], list[float]]:
                 statevec = eval(line.strip().split(" = ")[-1])
                 break
 
-    return state, lambdas, statevec  # type: ignore[return-value]
+    if state is None:
+        raise ValueError(f"Could not find lambda state header in {filename}.")
+
+    return state, lambdas, statevec
 
 
 def _extract_dataframe(filename: str) -> pd.DataFrame:

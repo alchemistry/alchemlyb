@@ -14,7 +14,13 @@ from alchemtest.gmx import (
 )
 from numpy.testing import assert_almost_equal
 
-from alchemlyb.parsing.gmx import extract, extract_dHdl, extract_u_nk
+from alchemlyb.parsing.gmx import (
+    _get_headers,
+    _get_value_by_key,
+    extract,
+    extract_dHdl,
+    extract_u_nk,
+)
 
 
 def test_dHdl():
@@ -297,3 +303,14 @@ class TestRobustGMX:
         )
         dhdl = extract_dHdl(new_text, 310, filter=True)
         assert len(dhdl) == length
+
+
+def test_get_headers_blank_lines_and_eof(tmp_path):
+    """Test _get_headers skips blank lines and handles header-only files."""
+    xvg = tmp_path / "header_only.xvg"
+    xvg.write_text('# comment\n\n@ title "Test"\n@ s0 legend "dH/dl"\n\n')
+
+    headers = _get_headers(str(xvg))
+    assert _get_value_by_key(headers, "title") == "Test"
+    assert _get_value_by_key(headers, "s0", "legend") == "dH/dl"
+    assert _get_value_by_key(headers, "missing_key") is None

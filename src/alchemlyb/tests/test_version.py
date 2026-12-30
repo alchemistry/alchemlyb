@@ -2,12 +2,8 @@ import alchemlyb
 
 
 def test_version():
-    try:
-        version = alchemlyb.__version__
-    except AttributeError:
-        raise AssertionError("alchemlyb does not have __version__")
-
-    assert len(version) > 0
+    assert hasattr(alchemlyb, "__version__")
+    assert len(alchemlyb.__version__) > 0
 
 
 def test_version__version__():

@@ -164,6 +164,10 @@ def plot_dF_state(
                 colors.append(colors_dict["BAR"])
             elif isinstance(dhdl, MBAR):
                 colors.append(colors_dict["MBAR"])
+            else:
+                raise TypeError(
+                    f"Unknown estimator {type(dhdl).__name__}; pass explicit colors."
+                )
     else:
         if len(colors) >= len(estimators):
             pass
@@ -183,6 +187,10 @@ def plot_dF_state(
                 labels.append("BAR")
             elif isinstance(dhdl, MBAR):
                 labels.append("MBAR")
+            else:
+                raise TypeError(
+                    f"Unknown estimator {type(dhdl).__name__}; pass explicit labels."
+                )
     else:
         if len(labels) == len(estimators):
             pass
@@ -202,7 +210,7 @@ def plot_dF_state(
             ye = [error[j] for j in x]
             if orientation == "landscape":
                 lw = 0.1 * elw
-            elif orientation == "portrait":
+            else:
                 lw = 0.05 * elw
             line = ax.bar(
                 x + len(lines) * width,
@@ -228,7 +236,7 @@ def plot_dF_state(
                 tuple([f"{i}--{i + 1}" for i in x]),
                 fontsize=8,
             )
-        elif orientation == "portrait":
+        else:
             plt.yticks(fontsize=10)
             ax.xaxis.set_ticks([])
             for i in x + 0.5 * width * len(estimators):
@@ -255,7 +263,7 @@ def plot_dF_state(
         plt.title("The free energy change breakdown", fontsize=12)
         plt.xlabel("States", fontsize=12, color="#151B54")
         plt.ylabel(rf"$\Delta G$ ({units})", fontsize=12, color="#151B54")
-    elif orientation == "portrait":
+    else:
         leg = ax.legend(
             lines,
             labels,
